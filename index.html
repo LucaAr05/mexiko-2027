@@ -120,6 +120,7 @@ dialog h3{margin-bottom:14px;color:var(--blue2);font-size:24px}
 .wdate svg{width:20px;height:20px;flex:none;fill:var(--rosa)}
 .wtime{font-variant-numeric:tabular-nums}
 .wcal{margin-top:8px}
+.wcal>input{display:none!important}
 .wcal .flatpickr-calendar{width:100%;max-width:340px;box-shadow:none;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);font-family:inherit}
 .wcal .flatpickr-days,.wcal .dayContainer{width:100%;min-width:0;max-width:none}
 .wcal .flatpickr-day{max-width:none;color:var(--ink);border-radius:10px}
@@ -388,7 +389,7 @@ function showFields() {
     const inp = l.querySelector('input,textarea'); if (inp && v[1] !== undefined) inp.placeholder = v[1];
   });
   // zwei Felder nebeneinander: Zeile ausblenden, wenn beide leer
-  document.querySelectorAll('#dform .two').forEach(d => d.hidden = [...d.children].every(c => c.hidden));
+  document.querySelectorAll('#dform .two').forEach(d => { const n = [...d.children].filter(c => !c.hidden).length; d.hidden = !n; d.style.gridTemplateColumns = n === 1 ? 'minmax(0,1fr)' : ''; });
   W.open = ''; renderWhen();
 }
 $('dform').addEventListener('submit', async e => {
