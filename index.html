@@ -267,7 +267,7 @@ const TYPES = {
 };
 const FORMS = {
   plan: { title: 'Eintrag im Reiseplan', fields: [
-    ['typ','Art','select',Object.keys(TYPES)], ['titel','Titel *','text'],
+    ['typ','Kategorie','select',Object.keys(TYPES)], ['titel','Titel *','text'],
     ['start','Beginn','dt'], ['ende','Ende','dt'],
     ['von','Von','text'], ['nach','Nach','text'], ['ort','Ort','text'],
     ['buchungsnr','Buchungsnummer','text'], ['link','Link','url'], ['notiz','Details','textarea'] ] },
@@ -311,7 +311,6 @@ function openForm(t, row) {
     ? fld(f[0]) + fld(f[1]) + `<div class="two">${fld(f[4])}${fld(f[5])}</div><div class="two">${fld(f[2])}${fld(f[3])}</div>` + f.slice(6).map(fld).join('')
     : f.map(fld).join('');
   $('dform').innerHTML = `<h3>${F.title}</h3>${html}
-    <datalist id="uart">${['Hotel','Airbnb','Hostel','Ferienwohnung','Ferienhaus','Resort','Camping'].map(n => `<option value="${n}">`).join('')}</datalist>
     <datalist id="names">${allNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
     <datalist id="kat_${t}">${kats.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
     <div class="dacts"><button type="button" class="btn2" id="dcancel">Abbrechen</button><button class="btn" value="ok">Speichern</button></div>`;
@@ -343,7 +342,6 @@ function showFields() {
     if (!Array.isArray(v)) v = [v];
     l.querySelector('.lt').textContent = v[0];
     const inp = l.querySelector('input,textarea'); if (inp && v[1] !== undefined) inp.placeholder = v[1];
-    if (l.dataset.k === 'von') typ === 'Unterkunft' ? inp.setAttribute('list', 'uart') : inp.removeAttribute('list');
   });
   // zwei Felder nebeneinander: Zeile ausblenden, wenn beide leer
   document.querySelectorAll('#dform .two').forEach(d => d.hidden = [...d.children].every(c => c.hidden));
