@@ -119,6 +119,10 @@ dialog h3{margin-bottom:14px;color:var(--blue2);font-size:24px}
 .wdate.on{border-color:var(--rosa)}
 .wdate svg{width:20px;height:20px;flex:none;fill:var(--rosa)}
 .wtime{font-variant-numeric:tabular-nums}
+.addt{background:transparent;color:var(--rosa);border:1.5px dashed var(--line);font-weight:700;padding:0 12px;white-space:nowrap}
+.addt:hover{border-color:var(--rosa)}
+.tl{display:flex;justify-content:space-between;align-items:center}
+.rmt{background:transparent;color:var(--mute);min-height:30px;padding:0 4px;font-size:13px;font-weight:600}
 .wcal{margin-top:8px}
 .wcal>input{display:none!important}
 .wcal .flatpickr-calendar{width:100%;max-width:340px;box-shadow:none;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);font-family:inherit}
@@ -329,7 +333,7 @@ function openForm(t, row) {
   if (t === 'plan') {
     const sp = x => x ? [x.slice(0, 10), x.slice(11, 16)] : ['', ''];
     const [sd, st] = sp(row?.start), [ed, et] = sp(row?.ende);
-    W = { sd, st, ed, et, open: '' };
+    W = { sd, st, ed, et, open: '', ts: !!st, te: !!et, tstay: !!(st || et) };
     $('f_typ').addEventListener('change', showFields); showFields();
   }
   $('dlg').showModal();
@@ -352,9 +356,13 @@ function renderWhen() {
     const txt = W.sd ? fD(W.sd) + ' → ' + (W.ed ? fD(W.ed) : '…') : '';
     el.innerHTML = `<div class="wrow"><span class="wl">${l1} und ${l2}</span>${btn('range', txt, 'Anreise und Abreise im Kalender wählen')}
       ${n > 0 ? `<div class="wsum">${n} ${n === 1 ? 'Nacht' : 'Nächte'}</div>` : ''}<div class="wcal" id="wcal"></div></div>
-      <div class="two"><label>Check-in ab (optional)${tm('st', W.st, 'Check-in Uhrzeit')}</label><label>Check-out bis (optional)${tm('et', W.et, 'Check-out Uhrzeit')}</label></div>`;
+      ${W.tstay ? `<div class="two"><label>Check-in ab${tm('st', W.st, 'Check-in Uhrzeit')}</label><label><span class="tl">Check-out bis<button type="button" class="rmt" data-wtoggle="tstay">Uhrzeiten entfernen</button></span>${tm('et', W.et, 'Check-out Uhrzeit')}</label></div>`
+        : `<button type="button" class="addt" data-wtoggle="tstay">+ Uhrzeiten für Check-in / Check-out</button>`}`;
   } else {
-    const row = (k, lab, d, t) => `<div class="wrow"><span class="wl">${lab}</span><div class="wpair">${btn(k, d ? fD(d) : '', 'Datum wählen')}${tm(k === 's' ? 'st' : 'et', t, lab + ' Uhrzeit')}</div>${W.open === k ? '<div class="wcal" id="wcal"></div>' : ''}</div>`;
+    const row = (k, lab, d, t) => { const tk = k === 's' ? 'ts' : 'te', show = W[tk];
+      return `<div class="wrow"><span class="wl tl">${lab}${show ? `<button type="button" class="rmt" data-wtoggle="${tk}">ganztägig</button>` : ''}</span>
+        <div class="wpair">${btn(k, d ? fD(d) : '', 'Datum wählen')}${show ? tm(k === 's' ? 'st' : 'et', t, lab + ' Uhrzeit') : `<button type="button" class="addt" data-wtoggle="${tk}">+ Uhrzeit</button>`}</div>
+        ${W.open === k ? '<div class="wcal" id="wcal"></div>' : ''}</div>`; };
     el.innerHTML = row('s', l1, W.sd, W.st) + row('e', l2, W.ed, W.et);
   }
   const host = $('wcal'); if (!host || !W.open || !window.flatpickr) return;
@@ -375,6 +383,13 @@ function renderWhen() {
   }
 }
 $('dform').addEventListener('click', e => {
+  const tg = e.target.closest('[data-wtoggle]');
+  if (tg) {
+    const k = tg.dataset.wtoggle; W[k] = !W[k];
+    if (!W[k]) { if (k === 'ts') W.st = ''; if (k === 'te') W.et = ''; if (k === 'tstay') W.st = W.et = ''; }
+    renderWhen(); if (W[k]) $('when').querySelector(k === 'te' ? '[data-wt=et]' : '[data-wt=st]')?.focus();
+    return;
+  }
   const b = e.target.closest('[data-wopen]'); if (!b) return;
   W.open = W.open === b.dataset.wopen ? '' : b.dataset.wopen; renderWhen();
 });
