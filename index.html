@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mexiko 2027</title>
+<meta name="description" content="Gemeinsame Planungsseite für unsere Mexiko-Reise: Reiseplan, Dateien, Rollen, Packliste und To-dos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1626);--panel:light-dark(#f6f3ee,#13223a);--line:light-dark(#e4ddd2,#24385a);
+--ink:light-dark(#1b2433,#eef2f8);--mute:light-dark(#5d6677,#a7b3c7);
+--blue:#14457a;--blue2:light-dark(#14457a,#7fb0ea);--rosa:#e0157f;--sun:#f6b21a;--teal:#0f8b8d;--terra:#d9632b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,4vw,36px);color:var(--blue2)}
+h3{font-size:20px}
+a{color:var(--blue2)}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:700}
+.btn{background:var(--rosa);color:#fff}
+.btn2{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.icon{background:transparent;color:var(--mute);min-width:44px;padding:0 8px;font-size:18px}
+.icon:hover{color:var(--rosa)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:90px}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:12px}
+label input,label select,label textarea{margin-top:4px;font-weight:400}
+
+/* Kopf */
+header{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+#picado{display:block;width:100%;height:70px}
+.hero{max-width:1240px;margin:0 auto;padding:8px 20px 0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:end}
+.hero h1{font-size:clamp(40px,7vw,68px);font-weight:800}
+.hero p{margin:6px 0 18px;opacity:.88;max-width:46ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.stat{background:rgba(255,255,255,.1);border-radius:12px;padding:8px 14px}
+.stat b{display:block;font:800 28px/1 "Baloo 2",sans-serif;color:var(--sun)}
+.stat span{font-size:13px;opacity:.85}
+#scene{width:100%;height:auto;display:block}
+nav{background:var(--blue);border-top:1px solid rgba(255,255,255,.15);position:sticky;top:0;z-index:500}
+nav .in{max-width:1240px;margin:0 auto;padding:0 12px;display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#dfe8f5;text-decoration:none;font-weight:700;padding:13px 14px;border-bottom:4px solid transparent}
+nav a.on{color:#fff;border-color:var(--rosa)}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.bar .r{display:flex;flex-wrap:wrap;gap:8px}
+.note{color:var(--mute);font-size:14px}
+.demo{background:var(--sun);color:#2a1c00;text-align:center;font-size:14px;padding:6px 12px}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mute)}
+
+/* Reiseplan */
+.planwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+#map{height:520px;border-radius:16px;border:1.5px solid var(--line);position:sticky;top:70px;z-index:1}
+.day{margin-bottom:22px}
+.dayh{display:flex;gap:10px;align-items:baseline;border-bottom:2px solid var(--line);padding-bottom:4px;margin-bottom:10px}
+.dayh h3{color:var(--ink)}
+.dayh span{color:var(--mute);font-size:14px}
+.ev{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;padding:12px;border-radius:14px;background:var(--panel);margin-bottom:8px}
+.badge{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.badge svg{width:24px;height:24px}
+.ev .t{font-weight:700}
+.ev .m{color:var(--mute);font-size:14px}
+.ev .acts{display:flex;align-items:start}
+.ev p{margin:4px 0 0;font-size:15px;white-space:pre-wrap}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+
+/* Karten / Listen */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{background:var(--panel);border-radius:16px;padding:16px}
+.card .top{display:flex;justify-content:space-between;gap:8px}
+.card p{margin:6px 0 10px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;gap:2px;background:var(--blue);color:#fff;border-radius:99px;padding:2px 4px 2px 12px;font-size:14px}
+.chip button{min-height:30px;min-width:30px;padding:0;background:transparent;color:#fff;font-size:16px}
+.addp{display:flex;gap:6px}
+.addp input{min-height:40px}
+.row{display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1}
+.row small{display:block;color:var(--mute)}
+.list{background:var(--panel);border-radius:16px;padding:4px 4px}
+.ftype{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff;font:800 12px "Nunito Sans",sans-serif;flex:none}
+.check{width:26px;height:26px;min-height:26px;accent-color:var(--rosa);flex:none}
+.done .grow b{text-decoration:line-through;opacity:.55}
+.quick{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-bottom:16px}
+.seg{display:flex;gap:4px}
+.seg button{background:var(--panel);color:var(--ink)}
+.seg button.on{background:var(--blue);color:#fff}
+.cols{columns:2 320px;column-gap:20px}
+.cols .grp{break-inside:avoid;margin-bottom:18px}
+.grp h3{margin-bottom:6px;color:var(--terra)}
+.od{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--blue);color:#fff;border-radius:16px;padding:18px 20px;margin-bottom:20px}
+.od .grow{flex:1 1 260px}
+.od a.btn{display:inline-flex;align-items:center;text-decoration:none;border-radius:10px;padding:0 18px;min-height:44px;font-weight:700}
+
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,20,40,.55)}
+dialog form{padding:22px}
+dialog h3{margin-bottom:14px;color:var(--blue2);font-size:24px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.dacts{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1b2433;color:#fff;border-radius:12px;padding:6px 6px 6px 16px;display:none;align-items:center;gap:10px;z-index:2000;max-width:92vw}
+#toast button{background:var(--sun);color:#2a1c00;min-height:38px}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:0 20px 30px}
+.printhead{display:none}
+
+@media(max-width:860px){.planwrap{grid-template-columns:minmax(0,1fr)}#map{position:static;height:340px;order:-1}.hero{grid-template-columns:minmax(0,1fr)}#scene{max-height:150px}}
+@media(max-width:600px){.quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.quick input:first-child{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}}
+@media print{
+  header,nav,.bar,#map,.acts,footer,.demo,.legend,#toast{display:none!important}
+  body{background:#fff;color:#000;font-size:12px}
+  main{padding:0;max-width:none}
+  .planwrap{display:block}
+  .printhead{display:block;margin-bottom:12px;border-bottom:3px solid #e0157f;padding-bottom:6px}
+  .printhead h1{font-size:28px;color:#14457a}
+  .ev{background:none;border-bottom:1px solid #ddd;border-radius:0;padding:6px 0;grid-template-columns:30px 1fr;break-inside:avoid}
+  .badge{width:26px;height:26px;border-radius:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .badge svg{width:16px;height:16px}
+  .day{break-inside:auto;margin-bottom:10px}
+  .dayh{break-after:avoid}
+  .ev p{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden>Demo-Modus: Supabase ist noch nicht verbunden, Einträge bleiben nur in diesem Browser.</div>
+<header>
+  <svg id="picado" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="hero">
+    <div>
+      <h1 id="title">Mexiko 2027</h1>
+      <p>Unsere gemeinsame Planung: Reiseplan, Dateien, Rollen, Packliste und To-dos an einem Ort. Alles, was hier eingetragen wird, sehen sofort alle.</p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <svg id="scene" viewBox="0 0 480 210" aria-hidden="true">
+      <circle cx="350" cy="80" r="46" fill="#f6b21a"/>
+      <g fill="#0f3a68">
+        <path d="M120 210 L120 190 L140 190 L140 170 L160 170 L160 150 L180 150 L180 130 L200 130 L200 110 L230 110 L230 92 L250 92 L250 110 L280 110 L280 130 L300 130 L300 150 L320 150 L320 170 L340 170 L340 190 L360 190 L360 210Z"/>
+      </g>
+      <g fill="#0b2f55"><rect x="222" y="110" width="36" height="100"/></g>
+      <g fill="#0f8b8d">
+        <path d="M40 210 C42 160 30 140 20 120 C40 140 52 165 54 210Z"/>
+        <path d="M54 210 C56 150 64 120 80 100 C72 130 68 170 68 210Z"/>
+        <path d="M66 210 C80 170 100 150 120 140 C104 160 90 185 84 210Z"/>
+        <path d="M30 210 C20 180 6 170 0 165 C18 170 34 185 44 210Z"/>
+      </g>
+      <g fill="#e0157f">
+        <path d="M410 210 L410 140 C410 128 426 128 426 140 L426 210Z"/>
+        <path d="M410 175 L396 175 C388 175 386 168 386 160 L386 148 C386 140 398 140 398 148 L398 163 L410 163Z"/>
+        <path d="M426 165 L440 165 L440 152 C440 144 452 144 452 152 L452 166 C452 174 448 177 440 177 L426 177Z"/>
+      </g>
+      <rect x="0" y="206" width="480" height="4" fill="#f6b21a"/>
+    </svg>
+  </div>
+</header>
+<nav><div class="in" id="tabs">
+  <a href="#plan">Reiseplan</a><a href="#dateien">Dateien</a><a href="#rollen">Rollen &amp; Aufgaben</a><a href="#packliste">Packliste</a><a href="#todos">To-dos</a>
+</div></nav>
+<main id="view"></main>
+<footer>Mexiko 2027 · Planungsseite der Gruppe · ¡Buen viaje!</footer>
+
+<dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
+<div id="toast" role="status"><span id="tmsg"></span><button type="button" id="tundo">Rückgängig</button></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const C = window.MEX_CONFIG || {};
+const sb = (C.supabaseUrl && C.supabaseKey && window.supabase) ? window.supabase.createClient(C.supabaseUrl, C.supabaseKey) : null;
+const TABLES = ['plan','files','roles','packliste','todos','settings'];
+const S = Object.fromEntries(TABLES.map(t => [t, []]));
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+const ls = {get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k, JSON.stringify(v))}catch(e){}}};
+
+if (C.reiseTitel) { $('title').textContent = C.reiseTitel; document.title = C.reiseTitel; }
+if (!sb) $('demo').hidden = false;
+
+/* ---------- Daten ---------- */
+async function load(t) {
+  if (sb) {
+    const q = sb.from(t).select('*');
+    const { data, error } = t === 'settings' ? await q : await q.order('created_at');
+    if (error) { toast('Fehler beim Laden: ' + error.message); return; }
+    S[t] = data || [];
+  } else S[t] = ls.get('mx_' + t, t === 'packliste' ? DEMO_PACK() : []);
+}
+const saveLocal = t => ls.set('mx_' + t, S[t]);
+async function add(t, row) {
+  if (sb) { const { error } = await sb.from(t).insert(row); if (error) return toast('Speichern fehlgeschlagen: ' + error.message); await load(t); }
+  else { S[t].push({ id: crypto.randomUUID(), created_at: new Date().toISOString(), ...row }); saveLocal(t); }
+  render();
+}
+async function upd(t, id, patch) {
+  if (sb) { const { error } = await sb.from(t).update(patch).eq('id', id); if (error) return toast('Speichern fehlgeschlagen: ' + error.message); await load(t); }
+  else { Object.assign(S[t].find(r => r.id === id) || {}, patch); saveLocal(t); }
+  render();
+}
+async function del(t, id) {
+  const row = S[t].find(r => r.id === id); if (!row) return;
+  if (sb) { const { error } = await sb.from(t).delete().eq('id', id); if (error) return toast('Löschen fehlgeschlagen: ' + error.message); await load(t); }
+  else { S[t] = S[t].filter(r => r.id !== id); saveLocal(t); }
+  render();
+  toast('Gelöscht.', async () => {
+    if (sb) { await sb.from(t).insert(row); await load(t); } else { S[t].push(row); saveLocal(t); }
+    render();
+  });
+}
+async function setSetting(id, value) {
+  if (sb) { const { error } = await sb.from('settings').upsert({ id, value }); if (error) return toast(error.message); await load('settings'); }
+  else { S.settings = S.settings.filter(r => r.id !== id).concat({ id, value }); saveLocal('settings'); }
+  render();
+}
+const setting = id => (S.settings.find(r => r.id === id) || {}).value || '';
+
+function DEMO_PACK() {
+  return [['Reisepass','Dokumente','Gültigkeit für die ganze Reise prüfen'],['Auslandskrankenversicherung','Dokumente',''],['Kreditkarte (2 Stück)','Geld','Getrennt aufbewahren'],['Reiseadapter Typ A/B','Technik','US-Stecker, 127 V'],['Sonnencreme (riffreundlich)','Gesundheit',''],['Mückenschutz','Gesundheit','']]
+    .map(([item,kategorie,hinweis]) => ({ id: crypto.randomUUID(), item, kategorie, hinweis }));
+}
+
+/* ---------- Toast ---------- */
+let tTimer, tUndo;
+function toast(msg, undo) {
+  $('tmsg').textContent = msg; tUndo = undo; $('tundo').style.display = undo ? '' : 'none';
+  $('toast').style.display = 'flex'; clearTimeout(tTimer);
+  tTimer = setTimeout(() => $('toast').style.display = 'none', 6000);
+}
+$('tundo').addEventListener('click', () => { $('toast').style.display = 'none'; tUndo && tUndo(); });
+
+/* ---------- Formulare ---------- */
+const TYPES = {
+  'Flug':      { c: '#14457a', i: '<path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="currentColor"/>' },
+  'Hotel':     { c: '#e0157f', i: '<path d="M3 20V5h2v9h7V8h6a3 3 0 0 1 3 3v9h-2v-3H5v3zm5-7a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" fill="currentColor"/>' },
+  'Transport': { c: '#0f8b8d', i: '<path d="M5 17V6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v11a2 2 0 0 1-1 1.7V21h-2.5v-2h-7v2H6v-2.3A2 2 0 0 1 5 17zm2-9h10V6H7zm1.5 8a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm7 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" fill="currentColor"/>' },
+  'Aktivität': { c: '#d9632b', i: '<path d="M2 21 12 3l10 18zm10-12-4.5 8h9z" fill="currentColor"/>' },
+  'Sonstiges': { c: '#6b5ca5', i: '<circle cx="12" cy="12" r="4" fill="currentColor"/>' }
+};
+const FORMS = {
+  plan: { title: 'Eintrag im Reiseplan', fields: [
+    ['typ','Art','select',Object.keys(TYPES)], ['titel','Titel *','text'],
+    ['start','Beginn','datetime-local'], ['ende','Ende','datetime-local'],
+    ['von','Von (Flughafen/Ort)','text',null,'Flug,Transport'], ['nach','Nach (Flughafen/Ort)','text',null,'Flug,Transport'],
+    ['ort','Ort / Adresse (für die Karte)','text',null,'Hotel,Aktivität,Sonstiges'],
+    ['buchungsnr','Buchungs- / Flugnummer','text'], ['link','Link (Buchung, Website)','url'], ['notiz','Details','textarea'] ] },
+  files: { title: 'Datei verlinken', fields: [
+    ['name','Name *','text'], ['link','OneDrive-Link (Freigabe: „Bearbeiten“)','url'],
+    ['kategorie','Kategorie','text'], ['notiz','Notiz','textarea'] ] },
+  roles: { title: 'Rolle / Aufgabe', fields: [
+    ['titel','Titel *','text'], ['beschreibung','Beschreibung','textarea'], ['personen','Personen (mit Komma getrennt)','text'] ] },
+  packliste: { title: 'Punkt auf der Packliste', fields: [
+    ['item','Was? *','text'], ['kategorie','Kategorie','text'], ['hinweis','Hinweis','text'] ] },
+  todos: { title: 'To-do', fields: [
+    ['text','Was ist zu tun? *','text'], ['wer','Wer?','text'], ['faellig','Fällig am','date'] ] }
+};
+let dlgCtx = null;
+function openForm(t, row) {
+  const F = FORMS[t]; dlgCtx = { t, id: row?.id, old: row };
+  const fld = ([k, label, type, opts, show]) => {
+    let v = row?.[k] ?? ''; if (Array.isArray(v)) v = v.join(', ');
+    const sh = show ? ` data-show="${show}"` : '';
+    if (type === 'select') return `<label${sh}>${label}<select name="${k}" id="f_${k}">${opts.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+    if (type === 'textarea') return `<label${sh}>${label}<textarea name="${k}" id="f_${k}">${esc(v)}</textarea></label>`;
+    return `<label${sh}>${label}<input type="${type}" name="${k}" id="f_${k}" value="${esc(v)}"${k === 'personen' || k === 'wer' ? ' list="names"' : ''}${k === 'kategorie' ? ` list="kat_${t}"` : ''}></label>`;
+  };
+  const kats = [...new Set(S[t].map(r => r.kategorie).filter(Boolean))];
+  const f = F.fields;
+  const html = t === 'plan'
+    ? fld(f[0]) + fld(f[1]) + `<div class="two">${fld(f[2])}${fld(f[3])}</div><div class="two">${fld(f[4])}${fld(f[5])}</div>` + f.slice(6).map(fld).join('')
+    : f.map(fld).join('');
+  $('dform').innerHTML = `<h3>${F.title}</h3>${html}
+    <datalist id="names">${allNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    <datalist id="kat_${t}">${kats.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    <div class="dacts"><button type="button" class="btn2" id="dcancel">Abbrechen</button><button class="btn" value="ok">Speichern</button></div>`;
+  $('dcancel').addEventListener('click', () => $('dlg').close());
+  if (t === 'plan') { $('f_typ').addEventListener('change', showFields); showFields(); }
+  $('dlg').showModal();
+  $('dform').querySelector('input[type=text]')?.focus();
+}
+function showFields() {
+  const typ = $('f_typ').value;
+  document.querySelectorAll('#dform [data-show]').forEach(l => l.hidden = !l.dataset.show.split(',').includes(typ));
+}
+$('dform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const { t, id, old } = dlgCtx; const fd = new FormData($('dform')); const row = {};
+  for (const [k] of FORMS[t].fields) row[k] = (fd.get(k) ?? '').toString().trim();
+  const req = FORMS[t].fields[t === 'plan' ? 1 : 0][0];
+  if (!row[req]) { $('f_' + req).focus(); return; }
+  if (t === 'roles') row.personen = row.personen.split(',').map(s => s.trim()).filter(Boolean);
+  if (t === 'plan') {
+    const q = ['Flug','Transport'].includes(row.typ) ? row.nach : row.ort;
+    const oldQ = old ? (['Flug','Transport'].includes(old.typ) ? old.nach : old.ort) : null;
+    if (q && (q !== oldQ || old?.lat == null)) Object.assign(row, await geocode(q));
+    if (!q) Object.assign(row, { lat: null, lng: null });
+  }
+  $('dlg').close();
+  id ? upd(t, id, row) : add(t, row);
+});
+async function geocode(q) {
+  try {
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=de&q=' + encodeURIComponent(q));
+    const j = await r.json();
+    if (j[0]) return { lat: +j[0].lat, lng: +j[0].lon };
+    toast('Ort „' + q + '“ nicht gefunden, Eintrag erscheint nicht auf der Karte.');
+  } catch (e) {}
+  return { lat: null, lng: null };
+}
+function allNames() {
+  const n = new Set();
+  S.roles.forEach(r => (r.personen || []).forEach(p => n.add(p)));
+  S.todos.forEach(t => t.wer && t.wer.split(',').forEach(p => p.trim() && n.add(p.trim())));
+  return [...n].sort((a, b) => a.localeCompare(b, 'de'));
+}
+
+/* ---------- Datum ---------- */
+const parse = s => s ? new Date(s.length === 10 ? s + 'T00:00' : s) : null;
+const fDay = d => d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+const fShort = d => d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
+const fTime = s => s && s.length > 10 ? s.slice(11, 16) : '';
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const dayDiff = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
+
+/* ---------- Ansichten ---------- */
+const V = {};
+V.plan = () => {
+  const rows = [...S.plan].sort((a, b) => (a.start || '9999').localeCompare(b.start || '9999'));
+  const dated = rows.filter(r => r.start), undated = rows.filter(r => !r.start);
+  const first = dated[0] && parse(dated[0].start);
+  const groups = {};
+  dated.forEach(r => (groups[r.start.slice(0, 10)] ||= []).push(r));
+  const ev = r => {
+    const T = TYPES[r.typ] || TYPES.Sonstiges;
+    const s = parse(r.start), e = parse(r.ende);
+    let when = fTime(r.start);
+    if (e) {
+      const sameDay = r.ende.slice(0, 10) === (r.start || '').slice(0, 10);
+      when += (when ? ' – ' : 'bis ') + (sameDay ? fTime(r.ende) : fShort(e) + (fTime(r.ende) ? ' ' + fTime(r.ende) : ''));
+      if (r.typ === 'Hotel' && s && !sameDay) { const n = dayDiff(s, e); when += ` · ${n} ${n === 1 ? 'Nacht' : 'Nächte'}`; }
+    }
+    const meta = [when, r.von || r.nach ? `${esc(r.von || '?')} → ${esc(r.nach || '?')}` : '', r.ort ? esc(r.ort) : '', r.buchungsnr ? 'Nr. ' + esc(r.buchungsnr) : ''].filter(Boolean);
+    const link = safeUrl(r.link);
+    return `<div class="ev"><div class="badge" style="background:${T.c}"><svg viewBox="0 0 24 24">${T.i}</svg></div>
+      <div><div class="t">${esc(r.titel)}</div><div class="m">${esc(r.typ || '')}${meta.length ? ' · ' + meta.join(' · ') : ''}</div>
+      ${r.notiz ? `<p>${esc(r.notiz)}</p>` : ''}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener">Buchung / Link öffnen</a></p>` : ''}</div>
+      <div class="acts"><button class="icon" data-edit="plan" data-id="${esc(r.id)}" aria-label="Bearbeiten">✎</button><button class="icon" data-del="plan" data-id="${esc(r.id)}" aria-label="Löschen">×</button></div></div>`;
+  };
+  const days = Object.keys(groups).map(d => {
+    const n = first ? dayDiff(first, parse(d)) + 1 : 1;
+    return `<section class="day"><div class="dayh"><h3>${fDay(parse(d))}</h3><span>Tag ${n}</span></div>${groups[d].map(ev).join('')}</section>`;
+  }).join('');
+  return `<div class="printhead"><h1>${esc($('title').textContent)} – Reiseplan</h1><div>Stand: ${new Date().toLocaleDateString('de-DE')}</div></div>
+  <div class="bar"><h2>Reiseplan</h2><div class="r"><button class="btn2" id="pdf">Als PDF exportieren</button><button class="btn" data-new="plan">+ Eintrag</button></div></div>
+  <div class="planwrap"><div>
+    ${rows.length ? days + (undated.length ? `<section class="day"><div class="dayh"><h3>Noch ohne Datum</h3></div>${undated.map(ev).join('')}</section>` : '')
+      : `<div class="empty">Noch nichts eingetragen. Leg los mit dem ersten Flug, sobald er gebucht ist.<br><br><button class="btn" data-new="plan">+ Ersten Eintrag anlegen</button></div>`}
+  </div><div><div id="map"></div><div class="legend">${Object.entries(TYPES).map(([k, v]) => `<span><i style="background:${v.c}"></i>${k}</span>`).join('')}</div></div></div>`;
+};
+V.dateien = () => {
+  const od = safeUrl(setting('onedrive'));
+  const groups = {};
+  S.files.forEach(f => (groups[f.kategorie || 'Allgemein'] ||= []).push(f));
+  const ext = f => (f.name.match(/\.(\w+)$/)?.[1] || (/xls|sheet|excel/i.test(f.link || '') ? 'xlsx' : /doc|word/i.test(f.link || '') ? 'docx' : /pdf/i.test(f.link || '') ? 'pdf' : '')).toLowerCase();
+  const col = e => /xls|csv/.test(e) ? '#1d7a46' : /doc/.test(e) ? '#2b5797' : /pdf/.test(e) ? '#c0392b' : /ppt/.test(e) ? '#c4511a' : '#6b5ca5';
+  const row = f => { const e = ext(f), l = safeUrl(f.link); return `<div class="row"><div class="ftype" style="background:${col(e)}">${esc((e || 'link').slice(0, 4).toUpperCase())}</div>
+    <div class="grow"><b>${esc(f.name)}</b>${f.notiz ? `<small>${esc(f.notiz)}</small>` : ''}</div>
+    ${l ? `<a class="btn2" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;text-decoration:none;font-weight:700" href="${esc(l)}" target="_blank" rel="noopener">Öffnen</a>` : ''}
+    <button class="icon" data-edit="files" data-id="${esc(f.id)}" aria-label="Bearbeiten">✎</button><button class="icon" data-del="files" data-id="${esc(f.id)}" aria-label="Löschen">×</button></div>`; };
+  return `<div class="bar"><h2>Dateien</h2><div class="r"><button class="btn" data-new="files">+ Datei verlinken</button></div></div>
+  <div class="od"><div class="grow"><h3>Gemeinsamer OneDrive-Ordner</h3><div style="opacity:.85;font-size:15px">${od ? 'Hier liegen alle Excel-Listen und Dokumente. Öffnen und direkt im Browser bearbeiten.' : 'Noch kein Ordner hinterlegt. In OneDrive den Ordner freigeben („Jeder mit dem Link kann bearbeiten“) und den Link hier einfügen.'}</div></div>
+    ${od ? `<a class="btn" href="${esc(od)}" target="_blank" rel="noopener">Ordner öffnen</a>` : ''}<button class="btn2" style="color:#fff;border-color:rgba(255,255,255,.4)" id="setod">${od ? 'Link ändern' : 'Link einfügen'}</button></div>
+  ${S.files.length ? Object.keys(groups).sort().map(g => `<div class="grp" style="margin-bottom:18px"><h3 style="margin-bottom:6px;color:var(--terra)">${esc(g)}</h3><div class="list">${groups[g].map(row).join('')}</div></div>`).join('')
+    : `<div class="empty">Einzelne wichtige Dateien (z. B. Budget.xlsx) kannst du hier zusätzlich mit ihrem OneDrive-Link anpinnen, damit alle sie schnell finden.</div>`}`;
+};
+V.rollen = () => `<div class="bar"><h2>Rollen &amp; Aufgaben</h2><div class="r"><button class="btn" data-new="roles">+ Rolle anlegen</button></div></div>
+  ${S.roles.length ? `<div class="grid">${S.roles.map(r => `<div class="card"><div class="top"><h3>${esc(r.titel)}</h3><div><button class="icon" data-edit="roles" data-id="${esc(r.id)}" aria-label="Bearbeiten">✎</button><button class="icon" data-del="roles" data-id="${esc(r.id)}" aria-label="Löschen">×</button></div></div>
+    ${r.beschreibung ? `<p>${esc(r.beschreibung)}</p>` : '<p></p>'}
+    <div class="chips">${(r.personen || []).map((p, i) => `<span class="chip">${esc(p)}<button data-rmp="${esc(r.id)}" data-i="${i}" aria-label="${esc(p)} entfernen">×</button></span>`).join('') || '<span class="note">Noch niemand zugeteilt</span>'}</div>
+    <form class="addp" data-addp="${esc(r.id)}"><input placeholder="Person hinzufügen" list="names2" aria-label="Person hinzufügen"><button class="btn2" aria-label="Hinzufügen">+</button></form></div>`).join('')}</div>
+    <datalist id="names2">${allNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>`
+    : `<div class="empty">Zum Beispiel: Finanzen &amp; Kasse, Unterkünfte buchen, Mietwagen, Aktivitäten recherchieren.<br><br><button class="btn" data-new="roles">+ Erste Rolle anlegen</button></div>`}`;
+V.packliste = () => {
+  const mine = ls.get('mx_packed', {});
+  const groups = {};
+  S.packliste.forEach(p => (groups[p.kategorie || 'Sonstiges'] ||= []).push(p));
+  const done = S.packliste.filter(p => mine[p.id]).length;
+  return `<div class="bar"><div><h2>Packliste</h2><div class="note">Woran jeder denken sollte. Deine Haken (${done} von ${S.packliste.length}) speichert nur dein eigenes Gerät.</div></div><div class="r"><button class="btn" data-new="packliste">+ Punkt</button></div></div>
+  ${S.packliste.length ? `<div class="cols">${Object.keys(groups).sort((a, b) => a.localeCompare(b, 'de')).map(g => `<div class="grp"><h3>${esc(g)}</h3><div class="list">${groups[g].map(p => `<div class="row${mine[p.id] ? ' done' : ''}"><input type="checkbox" class="check" data-pack="${esc(p.id)}"${mine[p.id] ? ' checked' : ''} aria-label="${esc(p.item)} eingepackt">
+    <div class="grow"><b>${esc(p.item)}</b>${p.hinweis ? `<small>${esc(p.hinweis)}</small>` : ''}</div>
+    <button class="icon" data-edit="packliste" data-id="${esc(p.id)}" aria-label="Bearbeiten">✎</button><button class="icon" data-del="packliste" data-id="${esc(p.id)}" aria-label="Löschen">×</button></div>`).join('')}</div></div>`).join('')}</div>`
+    : `<div class="empty">Die Packliste ist leer.</div>`}`;
+};
+let todoFilter = ls.get('mx_todofilter', 'offen');
+V.todos = () => {
+  let rows = [...S.todos].sort((a, b) => (a.erledigt - b.erledigt) || (a.faellig || '9999').localeCompare(b.faellig || '9999'));
+  if (todoFilter === 'offen') rows = rows.filter(r => !r.erledigt);
+  if (todoFilter === 'erledigt') rows = rows.filter(r => r.erledigt);
+  const open = S.todos.filter(r => !r.erledigt).length;
+  const t0 = today();
+  return `<div class="bar"><div><h2>To-dos</h2><div class="note">${open} offen, ${S.todos.length - open} erledigt</div></div>
+    <div class="seg">${['offen','alle','erledigt'].map(f => `<button data-filter="${f}" class="${f === todoFilter ? 'on' : ''}">${f[0].toUpperCase() + f.slice(1)}</button>`).join('')}</div></div>
+  <form class="quick" id="quick"><input id="q_text" placeholder="Neues To-do, z. B. Mietwagen vergleichen" aria-label="Neues To-do"><input id="q_wer" placeholder="Wer?" list="names3" aria-label="Wer"><input id="q_faellig" type="date" aria-label="Fällig am"><button class="btn">Hinzufügen</button></form>
+  <datalist id="names3"><option value="Alle">${allNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+  ${rows.length ? `<div class="list">${rows.map(r => { const d = parse(r.faellig); const late = d && !r.erledigt && d < t0;
+    return `<div class="row${r.erledigt ? ' done' : ''}"><input type="checkbox" class="check" data-todo="${esc(r.id)}"${r.erledigt ? ' checked' : ''} aria-label="Erledigt">
+    <div class="grow"><b>${esc(r.text)}</b><small>${[r.wer ? esc(r.wer) : '', d ? `<span style="${late ? 'color:var(--rosa);font-weight:700' : ''}">bis ${fShort(d)}${late ? ' (überfällig)' : ''}</span>` : ''].filter(Boolean).join(' · ')}</small></div>
+    <button class="icon" data-edit="todos" data-id="${esc(r.id)}" aria-label="Bearbeiten">✎</button><button class="icon" data-del="todos" data-id="${esc(r.id)}" aria-label="Löschen">×</button></div>`; }).join('')}</div>`
+    : `<div class="empty">${todoFilter === 'erledigt' ? 'Noch nichts erledigt.' : 'Keine offenen To-dos. Stark!'}</div>`}`;
+};
+
+/* ---------- Karte ---------- */
+let map;
+function drawMap() {
+  const el = $('map'); if (!el || !window.L) return;
+  if (map) { map.remove(); map = null; }
+  map = L.map(el, { scrollWheelZoom: false }).setView([23.6, -102.5], 4);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap, &copy; CARTO', subdomains: 'abcd', maxZoom: 19 }).addTo(map);
+  const pts = [...S.plan].filter(r => r.lat != null && r.lng != null).sort((a, b) => (a.start || '9999').localeCompare(b.start || '9999'));
+  if (!pts.length) return;
+  const ll = pts.map(r => [r.lat, r.lng]);
+  L.polyline(ll, { color: '#e0157f', weight: 3, dashArray: '6 8', opacity: .8 }).addTo(map);
+  pts.forEach((r, i) => {
+    const T = TYPES[r.typ] || TYPES.Sonstiges;
+    const m = L.circleMarker([r.lat, r.lng], { radius: 9, color: '#fff', weight: 2, fillColor: T.c, fillOpacity: 1 }).addTo(map);
+    const pop = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = (i + 1) + '. ' + r.titel; pop.append(b);
+    if (r.start) { const s = document.createElement('div'); s.textContent = fShort(parse(r.start)) + (r.ende ? ' – ' + fShort(parse(r.ende)) : ''); pop.append(s); }
+    m.bindPopup(pop);
+  });
+  if (ll.length === 1) map.setView(ll[0], 8); else map.fitBounds(ll, { padding: [30, 30] });
+}
+
+/* ---------- Rahmen ---------- */
+function stats() {
+  const dated = S.plan.filter(r => r.start).map(r => parse(r.start)).sort((a, b) => a - b);
+  const items = [];
+  if (dated.length) { const d = dayDiff(today(), dated[0]); items.push([d > 0 ? d : 0, d > 0 ? 'Tage bis zum Start' : 'Wir sind unterwegs!']); }
+  items.push([S.todos.filter(t => !t.erledigt).length, 'offene To-dos']);
+  items.push([S.plan.length, 'Einträge im Plan']);
+  items.push([allNames().length, 'Leute dabei']);
+  $('stats').innerHTML = items.map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+}
+function picado() {
+  const cols = ['#e0157f', '#f6b21a', '#0f8b8d', '#d9632b', '#7fb0ea', '#ffffff'];
+  const n = 16, w = 1200 / n; let s = `<path d="M0 6 Q600 22 1200 6" stroke="#ffffff" stroke-opacity=".6" fill="none" stroke-width="2"/>`;
+  for (let i = 0; i < n; i++) {
+    const x = i * w + 6, y = 6 + 16 * (1 - (((i + .5) / n) * 2 - 1) ** 2) * .9, fw = w - 12, c = cols[i % cols.length];
+    s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M0 0H${fw}V40L${fw * .83} 48L${fw * .66} 40L${fw / 2} 48L${fw * .33} 40L${fw * .17} 48L0 40Z" fill="${c}" opacity=".92"/>
+      <circle cx="${fw / 2}" cy="20" r="6" fill="#14457a"/><path d="M${fw / 2 - 18} 12l5 5-5 5-5-5z M${fw / 2 + 18} 12l5 5-5 5-5-5z" fill="#14457a"/></g>`;
+  }
+  $('picado').innerHTML = s;
+}
+const ROUTES = ['plan', 'dateien', 'rollen', 'packliste', 'todos'];
+const route = () => ROUTES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'plan';
+function render() {
+  const r = route();
+  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + r));
+  $('view').innerHTML = V[r]();
+  if (r === 'plan') drawMap(); else if (map) { map.remove(); map = null; }
+  stats();
+}
+addEventListener('hashchange', () => { render(); scrollTo({ top: 0 }); });
+
+/* ---------- Ereignisse ---------- */
+$('view').addEventListener('click', e => {
+  const b = e.target.closest('button,input'); if (!b) return;
+  const d = b.dataset;
+  if (d.new) openForm(d.new);
+  else if (d.edit) openForm(d.edit, S[d.edit].find(r => r.id === d.id));
+  else if (d.del) del(d.del, d.id);
+  else if (d.rmp) { const r = S.roles.find(x => x.id === d.rmp); upd('roles', r.id, { personen: r.personen.filter((_, i) => i !== +d.i) }); }
+  else if (d.filter) { todoFilter = d.filter; ls.set('mx_todofilter', todoFilter); render(); }
+  else if (d.todo) upd('todos', d.todo, { erledigt: b.checked });
+  else if (d.pack) { const m = ls.get('mx_packed', {}); m[d.pack] = b.checked; ls.set('mx_packed', m); render(); }
+  else if (b.id === 'pdf') window.print();
+  else if (b.id === 'setod') openOD();
+});
+$('view').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === 'quick') {
+    const text = $('q_text').value.trim(); if (!text) return $('q_text').focus();
+    add('todos', { text, wer: $('q_wer').value.trim(), faellig: $('q_faellig').value, erledigt: false });
+  } else if (f.dataset.addp) {
+    const v = f.querySelector('input').value.trim(); if (!v) return;
+    const r = S.roles.find(x => x.id === f.dataset.addp);
+    if (!(r.personen || []).includes(v)) upd('roles', r.id, { personen: [...(r.personen || []), v] });
+  }
+});
+function openOD() {
+  dlgCtx = null;
+  $('dform').innerHTML = `<h3>OneDrive-Ordner</h3><label>Freigabelink des Ordners<input type="url" id="od_link" value="${esc(setting('onedrive'))}" placeholder="https://1drv.ms/f/..."></label>
+    <p class="note">In OneDrive: Ordner auswählen → Teilen → „Jeder mit dem Link kann bearbeiten“ → Link kopieren.</p>
+    <div class="dacts"><button type="button" class="btn2" id="dcancel">Abbrechen</button><button type="button" class="btn" id="odsave">Speichern</button></div>`;
+  $('dcancel').addEventListener('click', () => $('dlg').close());
+  $('odsave').addEventListener('click', () => { const v = $('od_link').value.trim(); if (v && !safeUrl(v)) return $('od_link').focus(); $('dlg').close(); setSetting('onedrive', v); });
+  $('dlg').showModal();
+}
+
+/* ---------- Start ---------- */
+picado();
+(async () => {
+  render();
+  await Promise.all(TABLES.map(load));
+  render();
+  if (sb) {
+    let tm;
+    sb.channel('alles').on('postgres_changes', { event: '*', schema: 'public' }, p => {
+      clearTimeout(tm); tm = setTimeout(async () => { await load(p.table); if (!$('dlg').open) render(); }, 300);
+    }).subscribe();
+  }
+})();
+}
+</script>
+</body>
+</html>
