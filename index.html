@@ -110,14 +110,28 @@ dialog h3{margin-bottom:14px;color:var(--blue2);font-size:24px}
 #toast button{background:var(--sun);color:#2a1c00;min-height:38px}
 .addmore{width:100%;min-height:56px;border:2px dashed var(--line);background:transparent;color:var(--rosa);font-size:17px;margin-top:4px}
 .addmore:hover{border-color:var(--rosa)}
-.flatpickr-wrapper{display:block;width:100%}
-.flatpickr-calendar{font-family:inherit;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-.flatpickr-day.selected,.flatpickr-day.selected:hover,.flatpickr-day.startRange,.flatpickr-day.endRange{background:var(--rosa);border-color:var(--rosa)}
-.flatpickr-day.today{border-color:var(--sun)}
-.flatpickr-months .flatpickr-month,.flatpickr-current-month .flatpickr-monthDropdown-months{font-weight:700}
-.flatpickr-time input{font-size:20px;font-weight:700}
-.flatpickr-time{border-top:1px solid #e6e6e6}
-input.dt{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23e0157f'%3E%3Cpath d='M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 8H5v9h14z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:20px;padding-right:40px}
+.when{margin-bottom:12px}
+.wrow{margin-bottom:12px}
+.wl{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+.wpair{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px}
+.wdate{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);font-weight:600;padding:0 12px}
+.wdate.empty{color:var(--mute);font-weight:400}
+.wdate.on{border-color:var(--rosa)}
+.wdate svg{width:20px;height:20px;flex:none;fill:var(--rosa)}
+.wtime{font-variant-numeric:tabular-nums}
+.wcal{margin-top:8px}
+.wcal .flatpickr-calendar{width:100%;max-width:340px;box-shadow:none;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);font-family:inherit}
+.wcal .flatpickr-days,.wcal .dayContainer{width:100%;min-width:0;max-width:none}
+.wcal .flatpickr-day{max-width:none;color:var(--ink);border-radius:10px}
+.wcal .flatpickr-day:hover{background:var(--panel);border-color:var(--panel)}
+.wcal .flatpickr-day.prevMonthDay,.wcal .flatpickr-day.nextMonthDay,.wcal .flatpickr-day.flatpickr-disabled{color:var(--mute);opacity:.45}
+.wcal .flatpickr-day.today{border-color:var(--sun)}
+.wcal .flatpickr-day.selected,.wcal .flatpickr-day.startRange,.wcal .flatpickr-day.endRange{background:var(--rosa);border-color:var(--rosa);color:#fff}
+.wcal .flatpickr-day.inRange{background:color-mix(in srgb,var(--rosa) 16%,transparent);border-color:transparent;box-shadow:none}
+.wcal .flatpickr-months .flatpickr-month,.wcal .flatpickr-weekday,.wcal .flatpickr-current-month input.cur-year,.wcal .flatpickr-current-month .flatpickr-monthDropdown-months{color:var(--ink);fill:var(--ink);background:transparent;font-weight:700}
+.wcal .flatpickr-months .flatpickr-prev-month,.wcal .flatpickr-months .flatpickr-next-month{fill:var(--ink);color:var(--ink)}
+.wcal .flatpickr-monthDropdown-month{background:var(--bg);color:var(--ink)}
+.wsum{font-size:14px;color:var(--mute);margin-top:6px}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:0 20px 30px}
 .printhead{display:none}
 
@@ -268,7 +282,6 @@ const TYPES = {
 const FORMS = {
   plan: { title: 'Eintrag im Reiseplan', fields: [
     ['typ','Kategorie','select',Object.keys(TYPES)], ['titel','Titel *','text'],
-    ['start','Beginn','dt'], ['ende','Ende','dt'],
     ['von','Von','text'], ['nach','Nach','text'], ['ort','Ort','text'],
     ['buchungsnr','Buchungsnummer','text'], ['link','Link','url'], ['notiz','Details','textarea'] ] },
   files: { title: 'Datei verlinken', fields: [
@@ -284,8 +297,6 @@ const FORMS = {
 // Beschriftung je Art; fehlt eine Art (und "_"), wird das Feld ausgeblendet
 const PL = {
   titel: { Flug: ['Flug (Airline + Flugnummer) *', 'z. B. Lufthansa LH 498'], Unterkunft: ['Name der Unterkunft *', 'z. B. Casa Azul'], Transport: ['Was? *', 'z. B. Mietwagen, ADO-Bus, Fähre'], Aktivität: ['Was machen wir? *', 'z. B. Chichén Itzá'], _: ['Titel *', ''] },
-  start: { Flug: 'Abflug (Ortszeit)', Unterkunft: 'Check-in', Transport: 'Abfahrt / Abholung', _: 'Beginn' },
-  ende: { Flug: 'Ankunft (Ortszeit)', Unterkunft: 'Check-out', Transport: 'Ankunft / Rückgabe', _: 'Ende' },
   von: { Flug: ['Von (Flughafen)', 'z. B. Frankfurt'], Transport: ['Von', 'z. B. Cancún'], Unterkunft: ['Art der Unterkunft', 'z. B. Hotel, Airbnb, Hostel'] },
   nach: { Flug: ['Nach (Flughafen)', 'z. B. Cancún'], Transport: ['Nach', 'z. B. Tulum'] },
   ort: { Unterkunft: ['Adresse / Ort (für die Karte)', 'z. B. Tulum'], Aktivität: ['Ort (für die Karte)', 'z. B. Chichén Itzá'], Sonstiges: ['Ort (für die Karte)', ''] },
@@ -302,38 +313,71 @@ function openForm(t, row) {
     label = `<span class="lt">${label}</span>`;
     if (type === 'select') return `<label${sh}>${label}<select name="${k}" id="f_${k}">${opts.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
     if (type === 'textarea') return `<label${sh}>${label}<textarea name="${k}" id="f_${k}">${esc(v)}</textarea></label>`;
-    if (type === 'dt') return `<label${sh}>${label}<input type="text" class="dt" name="${k}" id="f_${k}" value="${esc(v)}" placeholder="Datum und Uhrzeit wählen"></label>`;
     return `<label${sh}>${label}<input type="${type}" name="${k}" id="f_${k}" value="${esc(v)}"${k === 'personen' || k === 'wer' ? ' list="names"' : ''}${k === 'kategorie' ? ` list="kat_${t}"` : ''}></label>`;
   };
   const kats = [...new Set(S[t].map(r => r.kategorie).filter(Boolean))];
   const f = F.fields;
   const html = t === 'plan'
-    ? fld(f[0]) + fld(f[1]) + `<div class="two">${fld(f[4])}${fld(f[5])}</div><div class="two">${fld(f[2])}${fld(f[3])}</div>` + f.slice(6).map(fld).join('')
+    ? fld(f[0]) + fld(f[1]) + `<div class="two">${fld(f[2])}${fld(f[3])}</div><div class="when" id="when"></div>` + f.slice(4).map(fld).join('')
     : f.map(fld).join('');
   $('dform').innerHTML = `<h3>${F.title}</h3>${html}
     <datalist id="names">${allNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
     <datalist id="kat_${t}">${kats.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
     <div class="dacts"><button type="button" class="btn2" id="dcancel">Abbrechen</button><button class="btn" value="ok">Speichern</button></div>`;
   $('dcancel').addEventListener('click', () => $('dlg').close());
-  if (t === 'plan') { $('f_typ').addEventListener('change', showFields); showFields(); initPickers(); }
+  if (t === 'plan') {
+    const sp = x => x ? [x.slice(0, 10), x.slice(11, 16)] : ['', ''];
+    const [sd, st] = sp(row?.start), [ed, et] = sp(row?.ende);
+    W = { sd, st, ed, et, open: '' };
+    $('f_typ').addEventListener('change', showFields); showFields();
+  }
   $('dlg').showModal();
   $('dform').querySelector('input[type=text]')?.focus();
 }
-let fps = [];
-function initPickers() {
-  fps.forEach(f => f.destroy()); fps = [];
-  if (!window.flatpickr) return;
-  const base = { locale: flatpickr.l10ns.de, enableTime: true, time_24hr: true, dateFormat: 'Y-m-d\\TH:i',
-    altInput: true, altInputClass: 'dt', altFormat: 'D, j. F Y · H:i', static: true, disableMobile: true, minuteIncrement: 5, defaultHour: 12 };
+/* Datum & Uhrzeit: Kalender klappt im Formular auf (kein schwebendes Popup) */
+let W = { sd: '', st: '', ed: '', et: '', open: '' }, fp = null;
+const WL = { Flug: ['Abflug', 'Ankunft'], Transport: ['Abfahrt / Abholung', 'Ankunft / Rückgabe'], Unterkunft: ['Anreise', 'Abreise'], _: ['Beginn', 'Ende'] };
+const CAL = '<svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 8H5v9h14z"/></svg>';
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const fD = s => parse(s).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+function renderWhen() {
+  const el = $('when'); if (!el) return;
+  if (fp) { fp.destroy(); fp = null; }
+  const typ = $('f_typ').value, [l1, l2] = WL[typ] || WL._, stay = typ === 'Unterkunft';
+  const btn = (k, txt, ph) => `<button type="button" class="wdate${txt ? '' : ' empty'}${W.open === k ? ' on' : ''}" data-wopen="${k}">${CAL}<span>${txt ? esc(txt) : ph}</span></button>`;
+  const tm = (k, v, lab) => `<input type="time" class="wtime" step="300" data-wt="${k}" value="${esc(v)}" aria-label="${lab}">`;
+  if (stay) {
+    const n = W.sd && W.ed ? dayDiff(parse(W.sd), parse(W.ed)) : 0;
+    const txt = W.sd ? fD(W.sd) + ' → ' + (W.ed ? fD(W.ed) : '…') : '';
+    el.innerHTML = `<div class="wrow"><span class="wl">${l1} und ${l2}</span>${btn('range', txt, 'Anreise und Abreise im Kalender wählen')}
+      ${n > 0 ? `<div class="wsum">${n} ${n === 1 ? 'Nacht' : 'Nächte'}</div>` : ''}<div class="wcal" id="wcal"></div></div>
+      <div class="two"><label>Check-in ab (optional)${tm('st', W.st, 'Check-in Uhrzeit')}</label><label>Check-out bis (optional)${tm('et', W.et, 'Check-out Uhrzeit')}</label></div>`;
+  } else {
+    const row = (k, lab, d, t) => `<div class="wrow"><span class="wl">${lab}</span><div class="wpair">${btn(k, d ? fD(d) : '', 'Datum wählen')}${tm(k === 's' ? 'st' : 'et', t, lab + ' Uhrzeit')}</div>${W.open === k ? '<div class="wcal" id="wcal"></div>' : ''}</div>`;
+    el.innerHTML = row('s', l1, W.sd, W.st) + row('e', l2, W.ed, W.et);
+  }
+  const host = $('wcal'); if (!host || !W.open || !window.flatpickr) return;
+  const inp = document.createElement('input'); inp.type = 'hidden'; host.append(inp);
   const trip = parse(C.reiseStart) || new Date();
-  const s = flatpickr($('f_start'), { ...base,
-    onOpen: (d, _, i) => { if (!d.length) i.jumpToDate(trip); },
-    onChange: d => { if (d[0]) e.set('minDate', new Date(d[0].getFullYear(), d[0].getMonth(), d[0].getDate())); } });
-  const e = flatpickr($('f_ende'), { ...base,
-    onOpen: (d, _, i) => { if (!d.length) i.jumpToDate(s.selectedDates[0] || trip); } });
-  if (s.selectedDates[0]) { const d = s.selectedDates[0]; e.set('minDate', new Date(d.getFullYear(), d.getMonth(), d.getDate())); }
-  fps = [s, e];
+  const base = { inline: true, locale: flatpickr.l10ns.de, dateFormat: 'Y-m-d', appendTo: host };
+  if (W.open === 'range') {
+    fp = flatpickr(inp, { ...base, mode: 'range', defaultDate: [W.sd, W.ed].filter(Boolean),
+      onChange: d => { if (d.length === 2) { W.sd = ymd(d[0]); W.ed = ymd(d[1]); W.open = ''; renderWhen(); } } });
+    if (!W.sd) fp.jumpToDate(trip);
+  } else {
+    const k = W.open, cur = k === 's' ? W.sd : W.ed;
+    fp = flatpickr(inp, { ...base, defaultDate: cur || null, minDate: k === 'e' && W.sd ? W.sd : null,
+      onChange: d => { if (!d[0]) return; const v = ymd(d[0]);
+        if (k === 's') { W.sd = v; if (!W.ed || W.ed < v) W.ed = v; } else W.ed = v;
+        W.open = ''; renderWhen(); } });
+    if (!cur) fp.jumpToDate(k === 'e' && W.sd ? W.sd : trip);
+  }
 }
+$('dform').addEventListener('click', e => {
+  const b = e.target.closest('[data-wopen]'); if (!b) return;
+  W.open = W.open === b.dataset.wopen ? '' : b.dataset.wopen; renderWhen();
+});
+$('dform').addEventListener('input', e => { const k = e.target.dataset?.wt; if (k) W[k] = e.target.value; });
 function showFields() {
   const typ = $('f_typ').value;
   document.querySelectorAll('#dform [data-k]').forEach(l => {
@@ -345,12 +389,17 @@ function showFields() {
   });
   // zwei Felder nebeneinander: Zeile ausblenden, wenn beide leer
   document.querySelectorAll('#dform .two').forEach(d => d.hidden = [...d.children].every(c => c.hidden));
+  W.open = ''; renderWhen();
 }
 $('dform').addEventListener('submit', async e => {
   e.preventDefault();
   const { t, id, old } = dlgCtx; const fd = new FormData($('dform')); const row = {};
   for (const [k] of FORMS[t].fields) row[k] = (fd.get(k) ?? '').toString().trim();
   document.querySelectorAll('#dform label[data-k][hidden]').forEach(l => row[l.dataset.k] = '');
+  if (t === 'plan') {
+    row.start = W.sd ? W.sd + (W.st ? 'T' + W.st : '') : '';
+    row.ende = W.ed ? W.ed + (W.et ? 'T' + W.et : '') : '';
+  }
   const req = FORMS[t].fields[t === 'plan' ? 1 : 0][0];
   if (!row[req]) { $('f_' + req).focus(); return; }
   if (t === 'roles') row.personen = row.personen.split(',').map(s => s.trim()).filter(Boolean);
@@ -398,11 +447,17 @@ V.plan = () => {
   const ev = r => {
     const T = TYPES[r.typ] || TYPES.Sonstiges;
     const s = parse(r.start), e = parse(r.ende);
-    let when = fTime(r.start);
-    if (e) {
-      const sameDay = r.ende.slice(0, 10) === (r.start || '').slice(0, 10);
-      when += (when ? ' – ' : 'bis ') + (sameDay ? fTime(r.ende) : fShort(e) + (fTime(r.ende) ? ' ' + fTime(r.ende) : ''));
-      if (r.typ === 'Unterkunft' && s && !sameDay) { const n = dayDiff(s, e); when += ` · ${n} ${n === 1 ? 'Nacht' : 'Nächte'}`; }
+    let when = '';
+    if (r.typ === 'Unterkunft') {
+      const n = s && e ? dayDiff(s, e) : 0;
+      when = [fTime(r.start) ? 'Check-in ab ' + fTime(r.start) : '', e ? 'Abreise ' + fShort(e) + (fTime(r.ende) ? ' (Check-out bis ' + fTime(r.ende) + ')' : '') : '', n > 0 ? `${n} ${n === 1 ? 'Nacht' : 'Nächte'}` : ''].filter(Boolean).join(' · ');
+    } else {
+      when = fTime(r.start);
+      if (e) {
+        const sameDay = r.ende.slice(0, 10) === (r.start || '').slice(0, 10);
+        const endTxt = sameDay ? fTime(r.ende) : fShort(e) + (fTime(r.ende) ? ' ' + fTime(r.ende) : '');
+        if (endTxt) when += (when ? ' – ' : 'bis ') + endTxt;
+      }
     }
     const trip = ['Flug', 'Transport'].includes(r.typ);
     const meta = [when, trip && (r.von || r.nach) ? `${esc(r.von || '?')} → ${esc(r.nach || '?')}` : '', r.ort ? esc(r.ort) : '', r.buchungsnr ? (r.typ === 'Flug' ? 'Code ' : 'Nr. ') + esc(r.buchungsnr) : ''].filter(Boolean);
