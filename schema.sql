@@ -84,3 +84,7 @@ select * from (values
 where not exists (select 1 from packliste);
 
 insert into settings (id, value) values ('onedrive', '') on conflict do nothing;
+
+-- Neue Supabase-Projekte geben Tabellen nicht mehr automatisch für die Webseite frei:
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on plan, files, roles, packliste, todos, settings to anon, authenticated;
